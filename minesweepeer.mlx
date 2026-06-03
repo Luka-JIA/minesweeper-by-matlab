@@ -11,8 +11,8 @@ function minesweepr
     %背景图
     for k1=1:rows
         for k2=1:cols
-            showmap(k1,k2)=uicontrol('style','togglebutton','units','normalized','position',[0.12+(k2-1)*0.1,0.8-(k1-1)*0.1,0.1,0.1]);
-            set(showmap(k1,k2),'callback',@mymove);
+            showmap(k1,k2)=uicontrol('style','pushbutton','units','normalized','position',[0.12+(k2-1)*0.1,0.8-(k1-1)*0.1,0.1,0.1]);
+            set(showmap(k1,k2),'callback',@mymove_left,'ButtonDownFcn',@mymove_right);
         end
     end
     T=uicontrol('style','text','string','IN PLAY','fontsize',10,'units','normalized','position',[0.05,0.05,0.3,0.05]);
@@ -43,10 +43,10 @@ function minesweepr
         end
     end
 
-    %按钮回调
-    function mymove(h1,h2)
+    %左键按钮回调
+    function mymove_left(h1,h2)
         [i,j]=find(showmap==h1);
-        if statemap(i, j) == 1
+        if statemap(i, j) == 1 || statemap(i,j)==2
             return;
         end
 
@@ -69,13 +69,25 @@ function minesweepr
         end
     end
     
+    %右键按钮回调
+    function mymove_right(h1,h2)
+        [i,j]=find(showmap==h1);
+        if statemap(i,j)==0
+            set(showmap(i,j),'String','🚩');
+            showmap(i,j).Enable='off';
+            statemap(i,j)=2;
+        elseif statemap(i,j)==2
+            set(showmap(i,j),'String','');
+            statemap(i,j)=0;
+        end
+    end
 
     function expand(i,j)
         if i<1 || i>rows || j<1 || j>cols
             return;
         end
 
-        if statemap(i,j)==1
+        if statemap(i,j)==1 || statemap(i,j)==2
             return;
         end
 
@@ -96,6 +108,10 @@ function minesweepr
         for i=1:rows
             for j=1:cols
                 if minemap(i,j)~=-1 && statemap(i,j)~=1 %取≠-1可以减少循环次数
+                    if isequal((statemap==2),(minemap==-1))%当所有地雷被正确标记时
+                        result=true;
+                        return;
+                    end
                     result=false;
                     return;
                 end
@@ -103,5 +119,6 @@ function minesweepr
         end
         result=true;
     end
+    
 end
 minesweepr
